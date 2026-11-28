@@ -9,9 +9,21 @@ services:
       - .env
     hostname: forgejo
     image: codeberg.org/forgejo/forgejo:16.0.3
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.forgejo.rule=Host(`git.${DOMAIN}`)
+      - traefik.http.routers.forgejo.entrypoints=websecure
+      - traefik.http.services.forgejo.loadbalancer.server.port=3000
+
+      - traefik.tcp.routers.forgejo-ssh.rule=HostSNI(`*`)
+      - traefik.tcp.routers.forgejo-ssh.entrypoints=ssh
+      - traefik.tcp.services.forgejo-ssh.loadbalancer.server.port=22
     networks:
       - postgres_net
-      - nginx_net
+      - traefik_net
     restart: always
     volumes:
       - ${FORGEJO_DATA}:/data

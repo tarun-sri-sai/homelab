@@ -12,6 +12,8 @@ services:
       HF_HOME: /models
     hostname: llama-server
     image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b11669  # 0.7.0
+    labels:
+      - traefik.enable=false
     networks:
       - llama_net
     restart: always

@@ -10,10 +10,18 @@ services:
       - .env
     hostname: nextcloud
     image: docker.io/library/nextcloud:35.0.2-apache
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.nextcloud.rule=Host(`drive.${DOMAIN}`)
+      - traefik.http.routers.nextcloud.entrypoints=websecure
+      - traefik.http.services.nextcloud.loadbalancer.server.port=80
     networks:
       - postgres_net
-      - nginx_net
       - redis_net
+      - traefik_net
     restart: always
     volumes:
       - ${NEXTCLOUD_DATA}:/var/www/html

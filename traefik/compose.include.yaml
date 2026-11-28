@@ -1,0 +1,63 @@
+include:
+  - ../immich/compose.include.yaml
+  - ../freshrss/compose.include.yaml
+  - ../dozzle/compose.include.yaml
+  - ../seaweedfs/compose.include.yaml
+  - ../open-webui/compose.include.yaml
+  - ../jellyfin/compose.include.yaml
+  - ../forgejo/compose.include.yaml
+  - ../nextcloud/compose.include.yaml
+
+services:
+  traefik:
+    command:
+      - --providers.docker=true
+      - --api.dashboard=true
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entryPoint.to=websecure
+      - --entrypoints.web.http.redirections.entryPoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.ssh.address=:2222
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge=true
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=porkbun
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge.delaybeforecheck=30
+      - --entrypoints.websecure.http.tls=true
+      - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+      - --entryPoints.websecure.http.tls.domains[0].main=*.${DOMAIN}
+      - --log.level=INFO
+    depends_on:
+      - immich-server
+      - freshrss
+      - dozzle
+      - seaweedfs-s3
+      - open-webui
+      - jellyfin
+      - forgejo
+      - nextcloud
+    env_file:
+      - .env
+    hostname: traefik
+    image: docker.io/library/traefik:v3.8.0
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN}`)
+      - traefik.http.routers.dashboard.entrypoints=websecure
+      - traefik.http.routers.dashboard.service=api@internal
+    networks:
+      - traefik_net
+      - acme_net
+    ports:
+      - "2222:2222/tcp"
+      - "80:80/tcp"
+      - "443:443/tcp"
+    restart: always
+    volumes:
+      - ${TRAEFIK_ACME_DATA}:/letsencrypt
+      - ${TRAEFIK_ACME_PLUGINS}:/plugins-storage
+      - /run/user/1000/podman/podman.sock:/var/run/docker.sock:ro
+
+networks:
+  traefik_net:
+    internal: true
+  acme_net:

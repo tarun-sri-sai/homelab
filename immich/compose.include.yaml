@@ -17,6 +17,8 @@ services:
       disable: false
     hostname: immich-machine-learning
     image: ghcr.io/immich-app/immich-machine-learning:v3.1.0-cuda
+    labels:
+      - traefik.enable=false
     networks:
       - immich_net
       - immich-machine-learning_net
@@ -35,11 +37,19 @@ services:
       disable: false
     hostname: immich-server
     image: ghcr.io/immich-app/immich-server:v3.1.0
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.immich.rule=Host(`photos.${DOMAIN}`)
+      - traefik.http.routers.immich.entrypoints=websecure
+      - traefik.http.services.immich.loadbalancer.server.port=2283
     networks:
       - postgres_net
       - redis_net
-      - nginx_net
       - immich_net
+      - traefik_net
     restart: always
     volumes:
       - ${UPLOAD_LOCATION}:/data

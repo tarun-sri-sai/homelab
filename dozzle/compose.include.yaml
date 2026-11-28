@@ -2,8 +2,16 @@ services:
   dozzle:
     hostname: dozzle
     image: docker.io/amir20/dozzle:v11.1.0-alpine
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.dozzle.rule=Host(`logs.${DOMAIN}`)
+      - traefik.http.routers.dozzle.entrypoints=websecure
+      - traefik.http.services.dozzle.loadbalancer.server.port=8080
     networks:
-      - nginx_net
+      - traefik_net
     restart: always
     volumes:
       - /run/user/1000/podman/podman.sock:/var/run/docker.sock:ro

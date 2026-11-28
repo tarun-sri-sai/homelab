@@ -9,10 +9,18 @@ services:
       - .env
     hostname: bifrost
     image: docker.io/maximhq/bifrost:v2.5.1-amd64
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.bifrost.rule=Host(`llm.${DOMAIN}`)
+      - traefik.http.routers.bifrost.entrypoints=websecure
+      - traefik.http.services.bifrost.loadbalancer.server.port=8080
     networks:
       - llama_net
-      - nginx_net
       - bifrost_net
+      - traefik_net
     restart: always
     volumes:
       - ${BIFROST_DATA}:/app/data

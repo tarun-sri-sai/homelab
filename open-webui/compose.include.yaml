@@ -21,11 +21,19 @@ services:
       - .env
     hostname: open-webui
     image: ghcr.io/open-webui/open-webui:0.12.4
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.open-webui.rule=Host(`chat.${DOMAIN}`)
+      - traefik.http.routers.open-webui.entrypoints=websecure
+      - traefik.http.services.open-webui.loadbalancer.server.port=8080
     networks:
       - bifrost_net
-      - nginx_net
       - open-terminal_net
       - open-webui_net
+      - traefik_net
     restart: always
     volumes:
       - ${OPEN_WEBUI_DATA}:/app/backend/data

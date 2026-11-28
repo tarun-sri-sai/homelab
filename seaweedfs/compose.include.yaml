@@ -1,11 +1,11 @@
 services:
-  master:
-    command: master -ip=master -ip.bind=0.0.0.0 -metricsPort=9324
+  seaweedfs-master:
+    command: master -ip=seaweedfs-master -ip.bind=0.0.0.0 -metricsPort=9324
     expose:
       - "9333"
       - "19333"
       - "9324"
-    hostname: master
+    hostname: seaweedfs-master
     image: docker.io/chrislusf/seaweedfs:4.42
     networks:
       - seaweedfs_net
@@ -13,15 +13,15 @@ services:
     volumes:
       - ${SEAWEEDFS_MASTER}:/data
 
-  volume:
-    command: volume -ip=volume -master="master:9333" -ip.bind=0.0.0.0 -port=8080 -metricsPort=9325
+  seaweedfs-volume:
+    command: volume -ip=seaweedfs-volume -master="seaweedfs-master:9333" -ip.bind=0.0.0.0 -port=8080 -metricsPort=9325
     depends_on:
-      - master
+      - seaweedfs-master
     expose:
       - "8080"
       - "18080"
       - "9325"
-    hostname: volume
+    hostname: seaweedfs-volume
     image: docker.io/chrislusf/seaweedfs:4.42
     networks:
       - seaweedfs_net
@@ -29,16 +29,16 @@ services:
     volumes:
       - ${SEAWEEDFS_VOLUME}:/data
 
-  filer:
-    command: filer -ip=filer -master="master:9333" -ip.bind=0.0.0.0 -metricsPort=9326 -encryptVolumeData
+  seaweedfs-filer:
+    command: filer -ip=seaweedfs-filer -master="seaweedfs-master:9333" -ip.bind=0.0.0.0 -metricsPort=9326 -encryptVolumeData
     depends_on:
-      - master
-      - volume
+      - seaweedfs-master
+      - seaweedfs-volume
     expose:
       - "8888"
       - "18888"
       - "9326"
-    hostname: filer
+    hostname: seaweedfs-filer
     image: docker.io/chrislusf/seaweedfs:4.42
     networks:
       - seaweedfs_net
@@ -46,22 +46,28 @@ services:
     volumes:
       - ${SEAWEEDFS_FILER}:/data
 
-  s3:
-    command: s3 -filer="filer:8888" -ip.bind=0.0.0.0 -metricsPort=9327
+  seaweedfs-s3:
+    command: s3 -filer="seaweedfs-filer:8888" -ip.bind=0.0.0.0 -metricsPort=9327
     depends_on:
-      - master
-      - volume
-      - filer
+      - seaweedfs-filer
     env_file: 
       - .env
     expose:
       - "8333"
       - "9327"
-    hostname: s3
+    hostname: seaweedfs-s3
     image: docker.io/chrislusf/seaweedfs:4.42
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.seaweedfs-s3.rule=Host(`s3.${DOMAIN}`)
+      - traefik.http.routers.seaweedfs-s3.entrypoints=websecure
+      - traefik.http.services.seaweedfs-s3.loadbalancer.server.port=8333
     networks:
       - seaweedfs_net
-      - nginx_net
+      - traefik_net
     restart: always
 
 networks:
