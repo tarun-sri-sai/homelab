@@ -8,7 +8,7 @@ services:
     env_file:
       - .env
     hostname: forgejo
-    image: codeberg.org/forgejo/forgejo:16.0.3
+    image: codeberg.org/forgejo/forgejo:17.0.2
     labels:
       - traefik.enable=true
 
