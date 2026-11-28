@@ -24,7 +24,7 @@ services:
       - immich-machine-learning_net
     restart: always
     volumes:
-      - model-cache:/cache
+      - immich-model-cache:/cache
 
   immich-server:
     depends_on:
@@ -62,4 +62,4 @@ networks:
     internal: true  # comment this line when starting the container on an empty volume, uncomment after immich ML models are downloaded and cached in model-cache
 
 volumes:
-  model-cache:
+  immich-model-cache:
