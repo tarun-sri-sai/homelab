@@ -8,6 +8,9 @@ include:
   - ../forgejo/compose.include.yaml
   - ../nextcloud/compose.include.yaml
   - ../qbittorrent/compose.include.yaml
+  - ../synapse/compose.include.yaml
+  - ../matrix-rtc/compose.include.yaml
+  - ../element-web/compose.include.yaml
 
 services:
   traefik:
@@ -37,6 +40,10 @@ services:
       - forgejo
       - nextcloud
       - qbittorrent
+      - synapse
+      - livekit
+      - lk-jwt-service
+      - element-web
     env_file:
       - .env
     hostname: traefik

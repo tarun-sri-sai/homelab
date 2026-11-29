@@ -1,0 +1,17 @@
+services:
+  element-web:
+    hostname: element-web
+    image: docker.io/vectorim/element-web:v1.12.32
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.element-web.rule=Host(`chat.${DOMAIN}`)
+      - traefik.http.routers.element-web.entrypoints=websecure
+      - traefik.http.services.element-web.loadbalancer.server.port=80
+    networks:
+      - traefik_net
+    restart: always
+    volumes:
+      - ./config.json:/app/config.json:ro

@@ -1,0 +1,57 @@
+services:
+  livekit:
+    command:
+      - --config
+      - /etc/livekit/livekit.yaml
+    env_file:
+      - .env
+    hostname: livekit
+    image: docker.io/livekit/livekit-server:v1.13.10
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.livekit.rule=Host(`matrix-rtc.${DOMAIN}`)
+      - traefik.http.routers.livekit.entrypoints=websecure
+      - traefik.http.routers.livekit.priority=10
+      - traefik.http.services.livekit.loadbalancer.server.port=7880
+    networks:
+      - rtc_net
+      - traefik_net
+    ports:
+      - "7881:7881/tcp"
+      - "50100-50200:50100-50200/udp"
+    restart: always
+    volumes:
+      - ./livekit.yaml:/etc/livekit/livekit.yaml:ro
+
+  lk-jwt-service:
+    env_file:
+      - .env
+    hostname: lk-jwt-service
+    image: ghcr.io/element-hq/lk-jwt-service:0.9.0
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      # Higher priority than the catch-all SFU router so the /livekit/jwt
+      # prefix reaches the authorization service, with the prefix stripped —
+      # the service serves /get_token, /healthz, /sfu_webhook etc. at its root.
+      - traefik.http.routers.lk-jwt-service.rule=Host(`matrix-rtc.${DOMAIN}`) && PathPrefix(`/livekit/jwt`)
+      - traefik.http.routers.lk-jwt-service.entrypoints=websecure
+      - traefik.http.routers.lk-jwt-service.priority=100
+      - traefik.http.routers.lk-jwt-service.middlewares=lk-jwt-service-stripprefix
+      - traefik.http.middlewares.lk-jwt-service-stripprefix.stripprefix.prefixes=/livekit/jwt
+      - traefik.http.services.lk-jwt-service.loadbalancer.server.port=8080
+    networks:
+      - rtc_net
+      - traefik_net
+    restart: always
+
+networks:
+  # Deliberately NOT internal: the SFU and the JWT service need unrestricted
+  # outbound (media/ICE to tailnet clients, OpenID verification against the
+  # homeserver's public URL).
+  rtc_net:

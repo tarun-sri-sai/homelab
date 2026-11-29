@@ -1,0 +1,73 @@
+# Synapse homeserver.yaml — TEMPLATE, not a valid config until rendered.
+# At container start the ${...} placeholders are expanded from synapse/.env
+# (see compose.include.yaml). Secrets live only in .env, never in this file.
+
+server_name: "${SYNAPSE_SERVER_NAME}"
+public_baseurl: "https://${SYNAPSE_SERVER_NAME}/"
+# Serves /.well-known/matrix/client on the client API port so Matrix clients
+# and lk-jwt-service can resolve this homeserver's base URL.
+serve_root_wellknown: true
+
+pid_file: /data/homeserver.pid
+signing_key_path: /data/${SYNAPSE_SERVER_NAME}.signing.key
+log_config: /data/log.config
+
+listeners:
+  - port: 8008
+    bind_addresses: ['0.0.0.0']
+    type: http
+    tls: false
+    x_forwarded: true
+    resources:
+      - names: [client]
+        compress: false
+
+database:
+  name: psycopg2
+  args:
+    database: ${SYNAPSE_DB_DATABASE}
+    host: postgres
+    user: ${SYNAPSE_DB_USERNAME}
+    password: ${SYNAPSE_DB_PASSWORD}
+    port: 5432
+
+media_store_path: /data/media_store
+uploads_path: /data/uploads
+max_upload_size: 100M
+
+report_stats: false
+
+enable_registration: false
+registration_shared_secret: "${SYNAPSE_REGISTRATION_SHARED_SECRET}"
+
+macaroon_secret_key: "${SYNAPSE_MACAROON_SECRET_KEY}"
+form_secret: "${SYNAPSE_FORM_SECRET}"
+
+# --- Element Call / MatrixRTC ---
+experimental_features:
+  # MSC4143: serves GET /_matrix/client/unstable/org.matrix.msc4143/rtc/transports
+  # so clients discover the LiveKit SFU. Without it Synapse never serves the
+  # matrix_rtc block below, no matter what it contains.
+  msc4143_enabled: true
+  # MSC4222: state_after in /sync, used by Element Call to track room state.
+  msc4222_enabled: true
+
+# MSC4140: delayed events, required for call participation signalling —
+# without them calls get stuck with ghost participants.
+max_event_delay_duration: 24h
+
+# Raised from the defaults (0.2/s, burst 10): E2EE key sharing and call
+# membership heartbeats (a delayed-event restart every ~5s) are bursty.
+rc_message:
+  per_second: 0.5
+  burst_count: 30
+rc_delayed_event_mgmt:
+  per_second: 1
+  burst_count: 20
+
+# Announce the MatrixRTC transport: the lk-jwt-service authorization service
+# that hands LiveKit tokens to authenticated Matrix users.
+matrix_rtc:
+  transports:
+    - type: livekit
+      livekit_service_url: ${SYNAPSE_RTC_LIVEKIT_SERVICE_URL}

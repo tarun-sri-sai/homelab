@@ -1,0 +1,40 @@
+# LiveKit SFU config for MatrixRTC (Element Call).
+# Secrets (the API key pair) are injected via the LIVEKIT_KEYS env var —
+# see matrix-rtc/.env.example.
+
+port: 7880
+
+rtc:
+  # RTC over TCP fallback port — published on the host and allowed through
+  # the tailnet ACL.
+  tcp_port: 7881
+  # UDP media port range — published on the host and allowed through the
+  # tailnet ACL. Keep in sync with ports: in compose.include.yaml.
+  port_range_start: 50100
+  port_range_end: 50200
+  # Never use STUN to discover a "public" IP — the server is only reachable
+  # via Tailscale.
+  use_external_ip: false
+  # The IP advertised to clients as the media candidate. MUST be the host's
+  # Tailscale IP — the only address tailnet clients can reach. Uncomment and
+  # set it, or calls will connect but carry no media:
+  #
+  # node_ip: 100.x.y.z
+
+room:
+  # Security: room creation must only happen through lk-jwt-service, which
+  # checks the caller's Matrix identity first. With auto_create enabled the
+  # SFU would create rooms for anyone.
+  auto_create: false
+
+logging:
+  level: info
+
+webhook:
+  # Signed participant lifecycle events, consumed by lk-jwt-service so
+  # abandoned calls clean up their delayed leave events. The api_key names
+  # one of the SFU's keys (the name in LIVEKIT_KEYS) and must equal the
+  # LIVEKIT_KEY of lk-jwt-service.
+  api_key: matrixrtc
+  urls:
+    - http://lk-jwt-service:8080/sfu_webhook

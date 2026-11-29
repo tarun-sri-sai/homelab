@@ -1,0 +1,44 @@
+include:
+  - ../postgres/compose.include.yaml
+
+services:
+  synapse:
+    command:
+      - |
+        set -eu
+
+        # Render the committed homeserver.yaml template into the data
+        # directory, expanding the env placeholders from this service's .env.
+        python -c 'import os; open("/data/homeserver.yaml", "w").write(os.path.expandvars(open("/template/homeserver.yaml").read()))'
+
+        # Generate the signing key on first start (idempotent).
+        if ! ls /data/*.signing.key > /dev/null 2>&1; then
+          python -m synapse.app.homeserver --config-path /data/homeserver.yaml --keys-directory /data --generate-keys
+        fi
+
+        exec /usr/local/bin/python /start.py
+    depends_on:
+      - postgres
+    entrypoint:
+      - /bin/sh
+      - -c
+    env_file:
+      - .env
+    hostname: synapse
+    image: docker.io/matrixdotorg/synapse:v1.163.0
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.synapse.rule=Host(`matrix.${DOMAIN}`)
+      - traefik.http.routers.synapse.entrypoints=websecure
+      - traefik.http.services.synapse.loadbalancer.server.port=8008
+    networks:
+      - postgres_net
+      - traefik_net
+    restart: always
+    volumes:
+      - ${SYNAPSE_DATA}:/data
+      - ./homeserver.yaml.template:/template/homeserver.yaml:ro
+      - ./log.config:/data/log.config:ro
