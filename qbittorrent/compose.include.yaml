@@ -1,0 +1,18 @@
+services:
+  qbittorrent:
+    hostname: qbittorrent-server
+    image: lscr.io/linuxserver/qbittorrent:5.2.4
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_traefik_net
+
+      - traefik.http.routers.qbittorrent.rule=Host(`torrent.${DOMAIN}`)
+      - traefik.http.routers.qbittorrent.entrypoints=websecure
+      - traefik.http.services.qbittorrent.loadbalancer.server.port=8080
+    networks:
+      - traefik_net
+    restart: always
+    volumes:
+      - ${QBITTORRENT_CONFIG}:/config
+      - ${QBITTORRENT_DOWNLOADS}:/downloads
