@@ -11,8 +11,12 @@ services:
       - traefik.http.routers.qbittorrent.entrypoints=websecure
       - traefik.http.services.qbittorrent.loadbalancer.server.port=8080
     networks:
+      - qbittorrent_net
       - traefik_net
     restart: always
     volumes:
       - ${QBITTORRENT_CONFIG}:/config
       - ${QBITTORRENT_DOWNLOADS}:/downloads
+
+networks:
+  qbittorrent_net:
