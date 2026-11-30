@@ -1,2 +1,4 @@
+name: homelab
+
 include:
   - ./traefik/compose.include.yaml
