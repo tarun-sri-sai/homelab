@@ -24,7 +24,7 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_open-webui_proxy_net
 
       - traefik.http.routers.open-webui.rule=Host(`chat.${DOMAIN}`)
       - traefik.http.routers.open-webui.entrypoints=websecure
@@ -32,8 +32,8 @@ services:
     networks:
       - bifrost_net
       - open-terminal_net
-      - open-webui_net
-      - traefik_net
+      - open-webui_egress_net
+      - open-webui_proxy_net
     restart: always
     volumes:
       - ${OPEN_WEBUI_DATA}:/app/backend/data
@@ -41,4 +41,6 @@ services:
 networks:
   open-terminal_net:
     internal: true
-  open-webui_net:
+  open-webui_egress_net:
+  open-webui_proxy_net:
+    internal: true

@@ -5,18 +5,22 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_jellyfin_proxy_net
 
       - traefik.http.routers.jellyfin.rule=Host(`media.${DOMAIN}`)
       - traefik.http.routers.jellyfin.entrypoints=websecure
       - traefik.http.services.jellyfin.loadbalancer.server.port=8096
     networks:
-      - traefik_net
+      - jellyfin_proxy_net
     restart: always
     volumes:
       - jellyfin-cache:/cache
       - ${JELLYFIN_CONFIG}:/config
       - ${JELLYFIN_MEDIA}:/media:ro
+
+networks:
+  jellyfin_proxy_net:
+    internal: true
 
 volumes:
   jellyfin-cache:

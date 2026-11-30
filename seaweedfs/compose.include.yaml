@@ -60,16 +60,18 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_seaweedfs_proxy_net
 
       - traefik.http.routers.seaweedfs-s3.rule=Host(`s3.${DOMAIN}`)
       - traefik.http.routers.seaweedfs-s3.entrypoints=websecure
       - traefik.http.services.seaweedfs-s3.loadbalancer.server.port=8333
     networks:
       - seaweedfs_net
-      - traefik_net
+      - seaweedfs_proxy_net
     restart: always
 
 networks:
   seaweedfs_net:
+    internal: true
+  seaweedfs_proxy_net:
     internal: true

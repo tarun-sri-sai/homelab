@@ -14,7 +14,7 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_nextcloud_proxy_net
 
       - traefik.http.routers.nextcloud.rule=Host(`drive.${DOMAIN}`)
       - traefik.http.routers.nextcloud.entrypoints=websecure
@@ -22,7 +22,11 @@ services:
     networks:
       - postgres_net
       - redis_net
-      - traefik_net
+      - nextcloud_proxy_net
     restart: always
     volumes:
       - ${NEXTCLOUD_DATA}:/var/www/html
+
+networks:
+  nextcloud_proxy_net:
+    internal: true

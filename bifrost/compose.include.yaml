@@ -12,18 +12,23 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_bifrost_proxy_net
 
       - traefik.http.routers.bifrost.rule=Host(`llm.${DOMAIN}`)
       - traefik.http.routers.bifrost.entrypoints=websecure
       - traefik.http.services.bifrost.loadbalancer.server.port=8080
     networks:
       - llama_net
+      - bifrost_egress_net
       - bifrost_net
-      - traefik_net
+      - bifrost_proxy_net
     restart: always
     volumes:
       - ${BIFROST_DATA}:/app/data
 
 networks:
   bifrost_net:
+    internal: true
+  bifrost_egress_net:
+  bifrost_proxy_net:
+    internal: true

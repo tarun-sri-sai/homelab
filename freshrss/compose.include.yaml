@@ -12,19 +12,21 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_freshrss_proxy_net
 
       - traefik.http.routers.freshrss.rule=Host(`rss.${DOMAIN}`)
       - traefik.http.routers.freshrss.entrypoints=websecure
       - traefik.http.services.freshrss.loadbalancer.server.port=80
     networks:
       - postgres_net
-      - freshrss_net
-      - traefik_net
+      - freshrss_egress_net
+      - freshrss_proxy_net
     restart: always
     volumes:
       - ${FRESHRSS_DATA}:/var/www/FreshRSS/data
       - ${FRESHRSS_EXTENSIONS}:/var/www/FreshRSS/extensions
 
 networks:
-  freshrss_net:
+  freshrss_egress_net:
+  freshrss_proxy_net:
+    internal: true

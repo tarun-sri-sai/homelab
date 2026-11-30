@@ -21,7 +21,7 @@ services:
       - traefik.enable=false
     networks:
       - immich_net
-      - immich-machine-learning_net
+      - immich-machine-learning_egress_net
     restart: always
     volumes:
       - immich-model-cache:/cache
@@ -40,7 +40,7 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_immich_proxy_net
 
       - traefik.http.routers.immich.rule=Host(`photos.${DOMAIN}`)
       - traefik.http.routers.immich.entrypoints=websecure
@@ -49,7 +49,7 @@ services:
       - postgres_net
       - redis_net
       - immich_net
-      - traefik_net
+      - immich_proxy_net
     restart: always
     volumes:
       - ${UPLOAD_LOCATION}:/data
@@ -58,7 +58,9 @@ services:
 networks:
   immich_net:
     internal: true
-  immich-machine-learning_net:
+  immich-machine-learning_egress_net:
+  immich_proxy_net:
+    internal: true
 
 volumes:
   immich-model-cache:

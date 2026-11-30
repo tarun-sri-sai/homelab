@@ -5,18 +5,20 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_qbittorrent_proxy_net
 
       - traefik.http.routers.qbittorrent.rule=Host(`torrent.${DOMAIN}`)
       - traefik.http.routers.qbittorrent.entrypoints=websecure
       - traefik.http.services.qbittorrent.loadbalancer.server.port=8080
     networks:
-      - qbittorrent_net
-      - traefik_net
+      - qbittorrent_egress_net
+      - qbittorrent_proxy_net
     restart: always
     volumes:
       - ${QBITTORRENT_CONFIG}:/config
       - ${QBITTORRENT_DOWNLOADS}:/downloads
 
 networks:
-  qbittorrent_net:
+  qbittorrent_egress_net:
+  qbittorrent_proxy_net:
+    internal: true

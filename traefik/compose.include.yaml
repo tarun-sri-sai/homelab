@@ -43,12 +43,21 @@ services:
     image: docker.io/library/traefik:v3.8.0
     labels:
       - traefik.enable=true
+
       - traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN}`)
       - traefik.http.routers.dashboard.entrypoints=websecure
       - traefik.http.routers.dashboard.service=api@internal
     networks:
-      - traefik_net
-      - acme_net
+      - immich_proxy_net
+      - freshrss_proxy_net
+      - dozzle_proxy_net
+      - seaweedfs_proxy_net
+      - open-webui_proxy_net
+      - jellyfin_proxy_net
+      - forgejo_proxy_net
+      - nextcloud_proxy_net
+      - qbittorrent_proxy_net
+      - acme_egress_net
     ports:
       - "2222:2222/tcp"
       - "80:80/tcp"
@@ -60,6 +69,4 @@ services:
       - /run/user/1000/podman/podman.sock:/var/run/docker.sock:ro
 
 networks:
-  traefik_net:
-    internal: true
-  acme_net:
+  acme_egress_net:

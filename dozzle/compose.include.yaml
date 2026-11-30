@@ -8,14 +8,18 @@ services:
     labels:
       - traefik.enable=true
 
-      - traefik.docker.network=homelab_traefik_net
+      - traefik.docker.network=homelab_dozzle_proxy_net
 
       - traefik.http.routers.dozzle.rule=Host(`logs.${DOMAIN}`)
       - traefik.http.routers.dozzle.entrypoints=websecure
       - traefik.http.services.dozzle.loadbalancer.server.port=8080
     networks:
-      - traefik_net
+      - dozzle_proxy_net
     restart: always
     volumes:
       - /run/user/1000/podman/podman.sock:/var/run/docker.sock:ro
       - ./users.yml:/data/users.yml
+
+networks:
+  dozzle_proxy_net:
+    internal: true
