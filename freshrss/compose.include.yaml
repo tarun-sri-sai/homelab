@@ -1,5 +1,10 @@
+include:
+  - ../postgres/compose.include.yaml
+
 services:
   freshrss:
+    depends_on:
+      - postgres
     env_file:
       - .env
     hostname: freshrss
