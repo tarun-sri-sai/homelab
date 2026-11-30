@@ -1,5 +1,6 @@
 include:
   - ../postgres/compose.include.yaml
+  - ../redis/compose.include.yaml
 
 services:
   nextcloud:
