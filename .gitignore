@@ -1,6 +1,5 @@
 # ignore environment files
-.env*
-!.env*.example
+.env
 
 # ignore rendered compose file
 compose.rendered.yaml

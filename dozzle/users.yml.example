@@ -1,0 +1,9 @@
+Password:
+users:
+    admin:
+        email: ""
+        name: ""
+        password: ""
+        github: ""
+        filter: ""
+        roles: ""
