@@ -8,6 +8,7 @@ include:
   - ../forgejo/compose.include.yaml
   - ../nextcloud/compose.include.yaml
   - ../qbittorrent/compose.include.yaml
+  - ../bifrost/compose.include.yaml
 
 services:
   traefik:
@@ -37,6 +38,7 @@ services:
       - forgejo
       - nextcloud
       - qbittorrent
+      - bifrost
     env_file:
       - .env
     hostname: traefik
@@ -48,6 +50,7 @@ services:
       - traefik.http.routers.dashboard.entrypoints=websecure
       - traefik.http.routers.dashboard.service=api@internal
     networks:
+      - acme_egress_net
       - immich_proxy_net
       - freshrss_proxy_net
       - dozzle_proxy_net
@@ -57,7 +60,7 @@ services:
       - forgejo_proxy_net
       - nextcloud_proxy_net
       - qbittorrent_proxy_net
-      - acme_egress_net
+      - bifrost_proxy_net
     ports:
       - "2222:2222/tcp"
       - "80:80/tcp"
