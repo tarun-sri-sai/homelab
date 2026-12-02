@@ -1,0 +1,29 @@
+services:
+  livekit:
+    command: --config /etc/livekit/config.yaml
+    hostname: livekit
+    image: docker.io/livekit/livekit-server:v1.13.11
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_livekit_proxy_net
+
+      - traefik.http.routers.livekit.rule=Host(`matrix-rtc.${DOMAIN}`) && PathPrefix(`/livekit/sfu`)
+      - traefik.http.routers.livekit.entrypoints=websecure
+      - traefik.http.routers.livekit.middlewares=livekit-strip
+      - traefik.http.services.livekit.loadbalancer.server.port=7880
+      - traefik.http.middlewares.livekit-strip.stripprefix.prefixes=/livekit/sfu
+    networks:
+      - livekit_egress_net
+      - livekit_proxy_net
+    ports:
+      - "50300-50350:50300-50350/udp"
+      - "7881:7881/tcp"
+    restart: always
+    volumes:
+      - ./config.yaml:/etc/livekit/config.yaml:ro
+
+networks:
+  livekit_egress_net:
+  livekit_proxy_net:
+    internal: true

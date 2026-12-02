@@ -1,0 +1,8 @@
+port: 7880
+rtc:
+  port_range_start: 50300
+  port_range_end: 50350
+  tcp_port: 7881
+  use_external_ip: true
+keys:
+  YOUR_API_KEY: YOUR_API_SECRET

@@ -9,6 +9,9 @@ include:
   - ../nextcloud/compose.include.yaml
   - ../qbittorrent/compose.include.yaml
   - ../bifrost/compose.include.yaml
+  - ../synapse/compose.include.yaml
+  - ../lk-jwt-service/compose.include.yaml
+  - ../livekit/compose.include.yaml
 
 services:
   traefik:
@@ -39,6 +42,9 @@ services:
       - nextcloud
       - qbittorrent
       - bifrost
+      - synapse
+      - lk-jwt-service
+      - livekit
     env_file:
       - .env
     hostname: traefik
@@ -61,6 +67,9 @@ services:
       - nextcloud_proxy_net
       - qbittorrent_proxy_net
       - bifrost_proxy_net
+      - synapse_proxy_net
+      - lk-jwt-service_proxy_net
+      - livekit_proxy_net
     ports:
       - "2222:2222/tcp"
       - "80:80/tcp"

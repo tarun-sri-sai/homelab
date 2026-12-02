@@ -1,0 +1,33 @@
+include:
+  - ../postgres/compose.include.yaml
+  - ../lk-jwt-service/compose.include.yaml
+
+services:
+  synapse:
+    depends_on:
+      - postgres
+      - lk-jwt-service
+    env_file:
+      - .env
+    hostname: synapse
+    image: docker.io/matrixdotorg/synapse:v1.166.0
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_synapse_proxy_net
+
+      - traefik.http.routers.synapse.rule=Host(`matrix.${DOMAIN}`)
+      - traefik.http.routers.synapse.entrypoints=websecure
+      - traefik.http.services.synapse.loadbalancer.server.port=8008
+    networks:
+      - postgres_net
+      - synapse_proxy_net
+      - lk-jwt-service_proxy_net
+    restart: always
+    volumes:
+      - ${SYNAPSE_DATA}:/data
+      - ./registration.yaml:/etc/matrix-rtc/livekit-registration.yaml:ro
+
+networks:
+  synapse_proxy_net:
+    internal: true

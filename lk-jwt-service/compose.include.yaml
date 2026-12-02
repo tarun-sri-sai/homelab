@@ -1,0 +1,26 @@
+services:
+  lk-jwt-service:
+    env_file:
+      - .env
+    hostname: lk-jwt-service
+    image: ghcr.io/element-hq/lk-jwt-service:0.10.0
+    labels:
+      - traefik.enable=true
+
+      - traefik.docker.network=homelab_lk-jwt-service_proxy_net
+
+      - traefik.http.routers.lk-jwt-service.rule=Host(`matrix-rtc.${DOMAIN}`) && PathPrefix(`/livekit/jwt`)
+      - traefik.http.routers.lk-jwt-service.entrypoints=websecure
+      - traefik.http.routers.lk-jwt-service.middlewares=lk-jwt-service-strip
+      - traefik.http.services.lk-jwt-service.loadbalancer.server.port=8080
+      - traefik.http.middlewares.lk-jwt-service-strip.stripprefix.prefixes=/livekit/jwt
+    networks:
+      - lk-jwt-service_net
+      - lk-jwt-service_proxy_net
+    restart: always
+
+networks:
+  lk-jwt-service_net:
+    internal: true
+  lk-jwt-service_proxy_net:
+    internal: true
