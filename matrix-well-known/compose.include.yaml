@@ -1,0 +1,30 @@
+services:
+  matrix-well-known:
+    environment:
+      SERVER_ROOT: /public
+      SERVER_PORT: 8080
+      SERVER_HOST: 0.0.0.0
+      SERVER_IGNORE_HIDDEN_FILES: "false"
+    hostname: matrix-well-known
+    image: docker.io/joseluisq/static-web-server:2.44.3-debian
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=homelab_matrix-well-known_proxy_net
+
+      - traefik.http.routers.matrix-well-known.rule=Host(`matrix.${DOMAIN}`) && Path(`/.well-known/matrix/client`)
+      - traefik.http.routers.matrix-well-known.entrypoints=websecure
+      - traefik.http.routers.matrix-well-known.priority=1000
+      - traefik.http.services.matrix-well-known.loadbalancer.server.port=8080
+
+      - traefik.http.middlewares.matrix-well-known-headers.headers.customresponseheaders.Content-Type=application/json
+      - traefik.http.middlewares.matrix-well-known-headers.headers.customresponseheaders.Access-Control-Allow-Origin=*
+      - traefik.http.routers.matrix-well-known.middlewares=matrix-well-known-headers
+    networks:
+      - matrix-well-known_proxy_net
+    restart: always
+    volumes:
+      - ./public:/public:ro
+
+networks:
+  matrix-well-known_proxy_net:
+    internal: true

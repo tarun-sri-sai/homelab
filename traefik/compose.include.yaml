@@ -12,6 +12,7 @@ include:
   - ../synapse/compose.include.yaml
   - ../lk-jwt-service/compose.include.yaml
   - ../livekit/compose.include.yaml
+  - ../matrix-well-known/compose.include.yaml
 
 services:
   traefik:
@@ -45,6 +46,7 @@ services:
       - synapse
       - lk-jwt-service
       - livekit
+      - matrix-well-known
     env_file:
       - .env
     hostname: traefik
@@ -70,6 +72,7 @@ services:
       - synapse_proxy_net
       - lk-jwt-service_proxy_net
       - livekit_proxy_net
+      - matrix-well-known_proxy_net
     ports:
       - "2222:2222/tcp"
       - "80:80/tcp"

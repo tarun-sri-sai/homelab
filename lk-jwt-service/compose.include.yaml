@@ -15,11 +15,13 @@ services:
       - traefik.http.services.lk-jwt-service.loadbalancer.server.port=8080
       - traefik.http.middlewares.lk-jwt-service-strip.stripprefix.prefixes=/livekit/jwt
     networks:
+      - lk-jwt-service_egress_net
       - lk-jwt-service_net
       - lk-jwt-service_proxy_net
     restart: always
 
 networks:
+  lk-jwt-service_egress_net:
   lk-jwt-service_net:
     internal: true
   lk-jwt-service_proxy_net:
