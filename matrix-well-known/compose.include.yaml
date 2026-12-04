@@ -11,7 +11,7 @@ services:
       - traefik.enable=true
       - traefik.docker.network=homelab_matrix-well-known_proxy_net
 
-      - traefik.http.routers.matrix-well-known.rule=Host(`matrix.${DOMAIN}`) && Path(`/.well-known/matrix/client`)
+      - traefik.http.routers.matrix-well-known.rule=Host(`matrix.${DOMAIN}`) && PathPrefix(`/.well-known/matrix/`)
       - traefik.http.routers.matrix-well-known.entrypoints=websecure
       - traefik.http.routers.matrix-well-known.priority=1000
       - traefik.http.services.matrix-well-known.loadbalancer.server.port=8080

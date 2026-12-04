@@ -17,8 +17,8 @@ services:
       - livekit_egress_net
       - livekit_proxy_net
     ports:
-      - "50300-50350:50300-50350/udp"
       - "7881:7881/tcp"
+      - "7882:7882/udp"
     restart: always
     volumes:
       - ./config.yaml:/etc/livekit/config.yaml:ro
