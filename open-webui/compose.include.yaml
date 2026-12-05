@@ -6,7 +6,7 @@ services:
     env_file:
       - .env
     hostname: open-terminal
-    image: ghcr.io/open-webui/open-terminal:0.14.0
+    image: ghcr.io/open-webui/open-terminal:0.18.9
     networks:
       - open-terminal_net
     restart: always
@@ -20,7 +20,7 @@ services:
     env_file:
       - .env
     hostname: open-webui
-    image: ghcr.io/open-webui/open-webui:0.12.4
+    image: ghcr.io/open-webui/open-webui:0.13.5
     labels:
       - traefik.enable=true
 
