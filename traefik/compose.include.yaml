@@ -7,7 +7,6 @@ include:
   - ../jellyfin/compose.include.yaml
   - ../forgejo/compose.include.yaml
   - ../nextcloud/compose.include.yaml
-  - ../qbittorrent/compose.include.yaml
   - ../bifrost/compose.include.yaml
   - ../synapse/compose.include.yaml
   - ../lk-jwt-service/compose.include.yaml
@@ -41,7 +40,6 @@ services:
       - jellyfin
       - forgejo
       - nextcloud
-      - qbittorrent
       - bifrost
       - synapse
       - lk-jwt-service
@@ -67,7 +65,6 @@ services:
       - jellyfin_proxy_net
       - forgejo_proxy_net
       - nextcloud_proxy_net
-      - qbittorrent_proxy_net
       - bifrost_proxy_net
       - synapse_proxy_net
       - lk-jwt-service_proxy_net
