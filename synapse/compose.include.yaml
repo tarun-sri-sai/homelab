@@ -22,6 +22,7 @@ services:
     networks:
       - postgres_net
       - synapse_proxy_net
+      - synapse_egress_net
       - lk-jwt-service_proxy_net
     restart: always
     volumes:
@@ -31,3 +32,4 @@ services:
 networks:
   synapse_proxy_net:
     internal: true
+  synapse_egress_net:
