@@ -6,7 +6,7 @@ services:
       SERVER_HOST: 0.0.0.0
       SERVER_IGNORE_HIDDEN_FILES: "false"
     hostname: matrix-well-known
-    image: docker.io/joseluisq/static-web-server:2.44.3-debian
+    image: docker.io/joseluisq/static-web-server:2.44.3
     labels:
       - traefik.enable=true
       - traefik.docker.network=homelab_matrix-well-known_proxy_net
