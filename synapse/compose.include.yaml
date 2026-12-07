@@ -23,7 +23,7 @@ services:
       - postgres_net
       - synapse_proxy_net
       - synapse_egress_net
-      - lk-jwt-service_proxy_net
+      - lk-jwt-service_net
     restart: always
     volumes:
       - ${SYNAPSE_DATA}:/data
