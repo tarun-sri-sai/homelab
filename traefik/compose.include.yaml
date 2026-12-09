@@ -1,18 +1,3 @@
-include:
-  - ../immich/compose.include.yaml
-  - ../freshrss/compose.include.yaml
-  - ../dozzle/compose.include.yaml
-  - ../seaweedfs/compose.include.yaml
-  - ../open-webui/compose.include.yaml
-  - ../jellyfin/compose.include.yaml
-  - ../forgejo/compose.include.yaml
-  - ../nextcloud/compose.include.yaml
-  - ../bifrost/compose.include.yaml
-  - ../synapse/compose.include.yaml
-  - ../lk-jwt-service/compose.include.yaml
-  - ../livekit/compose.include.yaml
-  - ../matrix-well-known/compose.include.yaml
-
 services:
   traefik:
     command:
@@ -31,20 +16,6 @@ services:
       - --entrypoints.websecure.http.tls.certresolver=letsencrypt
       - --entryPoints.websecure.http.tls.domains[0].main=*.${DOMAIN}
       - --log.level=INFO
-    depends_on:
-      - immich-server
-      - freshrss
-      - dozzle
-      - seaweedfs-s3
-      - open-webui
-      - jellyfin
-      - forgejo
-      - nextcloud
-      - bifrost
-      - synapse
-      - lk-jwt-service
-      - livekit
-      - matrix-well-known
     env_file:
       - .env
     hostname: traefik

@@ -2,3 +2,16 @@ name: homelab
 
 include:
   - ./traefik/compose.include.yaml
+  - ./immich/compose.include.yaml
+  - ./freshrss/compose.include.yaml
+  - ./dozzle/compose.include.yaml
+  - ./seaweedfs/compose.include.yaml
+  - ./open-webui/compose.include.yaml
+  - ./jellyfin/compose.include.yaml
+  - ./forgejo/compose.include.yaml
+  - ./nextcloud/compose.include.yaml
+  - ./bifrost/compose.include.yaml
+  - ./synapse/compose.include.yaml
+  - ./lk-jwt-service/compose.include.yaml
+  - ./livekit/compose.include.yaml
+  - ./matrix-well-known/compose.include.yaml
