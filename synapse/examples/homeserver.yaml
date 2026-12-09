@@ -80,4 +80,7 @@ matrix_rtc:
 app_service_config_files:
   - /etc/matrix-rtc/livekit-registration.yaml
 
+media_retention:
+  local_media_lifetime: 365d
+
 # vim:ft=yaml
