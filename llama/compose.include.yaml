@@ -3,6 +3,8 @@ services:
     command: --models-preset /etc/llama.cpp/router.ini --models-max 1
     deploy:
       resources:
+        limits:
+          cpus: '4.0'
         reservations:
           devices:
             - driver: nvidia
