@@ -19,7 +19,7 @@ services:
     env_file:
       - .env
     hostname: traefik
-    image: docker.io/library/traefik:v3.8.0
+    image: docker.io/library/traefik:v3.8.2
     labels:
       - traefik.enable=true
 
