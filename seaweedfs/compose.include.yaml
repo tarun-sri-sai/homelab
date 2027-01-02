@@ -1,12 +1,12 @@
 services:
   seaweedfs-master:
-    command: master -ip=seaweedfs-master -ip.bind=0.0.0.0 -metricsPort=9324
+    command: master -ip=seaweedfs-master -ip.bind=0.0.0.0 -peers=none -metricsPort=9324
     expose:
       - "9333"
       - "19333"
       - "9324"
     hostname: seaweedfs-master
-    image: docker.io/chrislusf/seaweedfs:4.42
+    image: docker.io/chrislusf/seaweedfs:4.60
     networks:
       - seaweedfs_net
     restart: always
@@ -22,7 +22,7 @@ services:
       - "18080"
       - "9325"
     hostname: seaweedfs-volume
-    image: docker.io/chrislusf/seaweedfs:4.42
+    image: docker.io/chrislusf/seaweedfs:4.60
     networks:
       - seaweedfs_net
     restart: always
@@ -39,7 +39,7 @@ services:
       - "18888"
       - "9326"
     hostname: seaweedfs-filer
-    image: docker.io/chrislusf/seaweedfs:4.42
+    image: docker.io/chrislusf/seaweedfs:4.60
     networks:
       - seaweedfs_net
     restart: always
@@ -55,8 +55,12 @@ services:
     expose:
       - "8333"
       - "9327"
+    healthcheck:
+      retries: 5
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8333/readyz"]
+      timeout: 2s
     hostname: seaweedfs-s3
-    image: docker.io/chrislusf/seaweedfs:4.42
+    image: docker.io/chrislusf/seaweedfs:4.60
     labels:
       - traefik.enable=true
 
@@ -69,6 +73,23 @@ services:
       - seaweedfs_net
       - seaweedfs_proxy_net
     restart: always
+
+  seaweedfs-s3-init:
+    command:
+      - |
+        set -eu
+        aws --endpoint-url=http://seaweedfs-s3:8333 s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null || aws --endpoint-url=http://seaweedfs-s3:8333 s3api create-bucket --bucket "$$S3_BUCKET"
+        aws --endpoint-url=http://seaweedfs-s3:8333 s3api put-bucket-encryption --bucket "$$S3_BUCKET" --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+    depends_on:
+      seaweedfs-s3:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    env_file:
+      - .env
+    image: docker.io/amazon/aws-cli:2.44.11
+    networks:
+      - seaweedfs_net
+    restart: "no"
 
 networks:
   seaweedfs_net:
