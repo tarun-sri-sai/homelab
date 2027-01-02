@@ -5,6 +5,12 @@ services:
       - "9333"
       - "19333"
       - "9324"
+    healthcheck:
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9333/readyz"]
+      timeout: 5s
     hostname: seaweedfs-master
     image: docker.io/chrislusf/seaweedfs:4.42
     networks:
@@ -16,11 +22,18 @@ services:
   seaweedfs-volume:
     command: volume -ip=seaweedfs-volume -master="seaweedfs-master:9333" -ip.bind=0.0.0.0 -port=8080 -metricsPort=9325
     depends_on:
-      - seaweedfs-master
+      seaweedfs-master:
+        condition: service_healthy
     expose:
       - "8080"
       - "18080"
       - "9325"
+    healthcheck:
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/readyz"]
+      timeout: 5s
     hostname: seaweedfs-volume
     image: docker.io/chrislusf/seaweedfs:4.42
     networks:
@@ -32,12 +45,20 @@ services:
   seaweedfs-filer:
     command: filer -ip=seaweedfs-filer -master="seaweedfs-master:9333" -ip.bind=0.0.0.0 -metricsPort=9326 -encryptVolumeData
     depends_on:
-      - seaweedfs-master
-      - seaweedfs-volume
+      seaweedfs-master:
+        condition: service_healthy
+      seaweedfs-volume:
+        condition: service_healthy
     expose:
       - "8888"
       - "18888"
       - "9326"
+    healthcheck:
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8888/readyz"]
+      timeout: 5s
     hostname: seaweedfs-filer
     image: docker.io/chrislusf/seaweedfs:4.42
     networks:
@@ -49,7 +70,8 @@ services:
   seaweedfs-s3:
     command: s3 -filer="seaweedfs-filer:8888" -ip.bind=0.0.0.0 -metricsPort=9327
     depends_on:
-      - seaweedfs-filer
+      seaweedfs-filer:
+        condition: service_healthy
     env_file: 
       - .env
     expose:
