@@ -4,7 +4,7 @@ services:
       - DOZZLE_AUTH_PROVIDER=simple
       - DOZZLE_DISABLE_SETUP_WIZARD=true
     hostname: dozzle
-    image: docker.io/amir20/dozzle:v11.1.0-alpine
+    image: docker.io/amir20/dozzle:v11.7.0-alpine
     labels:
       - traefik.enable=true
 
